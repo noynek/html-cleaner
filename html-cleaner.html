@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Framer HTML Cleaner</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .input-section, .output-section {
+            margin-bottom: 30px;
+        }
+        
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        textarea {
+            width: 100%;
+            min-height: 300px;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-family: 'Monaco', 'Menlo', 'Courier New', monospace;
+            font-size: 14px;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .output-section textarea {
+            background: #f8f9fa;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            flex: 1;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .stats {
+            display: flex;
+            gap: 20px;
+            margin-top: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .stat {
+            flex: 1;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #667eea;
+            margin-top: 5px;
+        }
+        
+        .file-input-wrapper {
+            margin-bottom: 15px;
+        }
+        
+        .file-input-wrapper input[type="file"] {
+            display: none;
+        }
+        
+        .file-input-label {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #f8f9fa;
+            border: 2px dashed #667eea;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .file-input-label:hover {
+            background: #e9ecef;
+            border-color: #764ba2;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧹 Framer HTML Cleaner</h1>
+            <p>Remove Framer-specific markup, scripts, and attributes from HTML</p>
+        </div>
+        
+        <div class="content">
+            <div class="input-section">
+                <label for="htmlInput">Paste your HTML or upload a file:</label>
+                <div class="file-input-wrapper">
+                    <label for="fileInput" class="file-input-label">
+                        📁 Choose HTML File
+                    </label>
+                    <input type="file" id="fileInput" accept=".html,.htm">
+                </div>
+                <textarea id="htmlInput" placeholder="Paste your HTML here..."></textarea>
+            </div>
+            
+            <div class="button-group">
+                <button class="btn-primary" onclick="cleanHtml()">✨ Clean HTML</button>
+                <button class="btn-secondary" onclick="copyOutput()">📋 Copy Result</button>
+                <button class="btn-secondary" onclick="downloadOutput()">💾 Download</button>
+            </div>
+            
+            <div id="stats" class="stats" style="display: none;">
+                <div class="stat">
+                    <div class="stat-label">Original Size</div>
+                    <div class="stat-value" id="originalSize">0</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Cleaned Size</div>
+                    <div class="stat-value" id="cleanedSize">0</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Reduction</div>
+                    <div class="stat-value" id="reduction">0%</div>
+                </div>
+            </div>
+            
+            <div class="output-section">
+                <label for="htmlOutput">Cleaned HTML:</label>
+                <textarea id="htmlOutput" readonly placeholder="Cleaned HTML will appear here..."></textarea>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // File input handler
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('htmlInput').value = e.target.result;
+                };
+                reader.readAsText(file);
+            }
+        });
+
+        function cleanHtml() {
+            const input = document.getElementById('htmlInput').value;
+            if (!input.trim()) {
+                alert('Please paste or upload HTML content first!');
+                return;
+            }
+
+            const originalSize = input.length;
+            let content = input;
+
+            // Remove all script tags (including inline scripts)
+            content = content.replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '');
+            
+            // Remove modulepreload links
+            content = content.replace(/<link[^>]*rel=["']modulepreload["'][^>]*>/gi, '');
+            
+            // Remove Framer editor elements completely
+            content = content.replace(/<div[^>]*id=["']__framer-editorbar[^>]*>[\s\S]*?<\/div>/gi, '');
+            content = content.replace(/<iframe[^>]*__framer-editorbar[^>]*>[\s\S]*?<\/iframe>/gi, '');
+            content = content.replace(/<div[^>]*id=["']svg-templates["'][^>]*>[\s\S]*?<\/div>/gi, '');
+            content = content.replace(/<span[^>]*id=["']__framer-editorbar[^>]*>[\s\S]*?<\/span>/gi, '');
+            content = content.replace(/<button[^>]*id=["']__framer-editorbar[^>]*>[\s\S]*?<\/button>/gi, '');
+            content = content.replace(/<div[^>]*id=["']__framer-editorbar-container[^>]*>[\s\S]*?<\/div>/gi, '');
+            content = content.replace(/<div[^>]*id=["']overlay["'][^>]*>[\s\S]*?<\/div>/gi, '');
+            content = content.replace(/<div[^>]*id=["']template-overlay["'][^>]*>[\s\S]*?<\/div>/gi, '');
+            
+            // Remove all Framer data attributes
+            const framerDataPatterns = [
+                /\s+data-framer-[^=]*=["'][^"']*["']/gi,
+                /\s+data-styles-preset=["'][^"']*["']/gi,
+                /\s+data-component-type=["'][^"']*["']/gi,
+                /\s+data-border=["'][^"']*["']/gi,
+                /\s+data-highlight=["'][^"']*["']/gi,
+                /\s+data-hide-scrollbars=["'][^"']*["']/gi,
+                /\s+data-layout-template=["'][^"']*["']/gi,
+                /\s+data-framer-root=["'][^"']*["']/gi,
+                /\s+data-framer-generated-page=["'][^"']*["']/gi,
+                /\s+data-framer-appear-animation=["'][^"']*["']/gi,
+                /\s+data-framer-bundle=["'][^"']*["']/gi,
+                /\s+data-preserve-internal-params=["'][^"']*["']/gi,
+                /\s+data-framer-preserve-params/gi,
+                /\s+data-framer-original-sizes=["'][^"']*["']/gi,
+                /\s+data-framer-background-image-wrapper=["'][^"']*["']/gi,
+                /\s+data-nested-link/gi,
+                /\s+data-hydrated/gi,
+                /\s+data-fid=["'][^"']*["']/gi,
+                /\s+data-no-nt=["'][^"']*["']/gi,
+                /\s+data-relative-date-script=["'][^"']*["']/gi,
+                /\s+data-framer-page-link-current=["'][^"']*["']/gi,
+                /\s+_constraints=["'][^"']*["']/gi,
+                /\s+parentsize=["'][^"']*["']/gi,
+                /\s+rotation=["'][^"']*["']/gi,
+                /\s+shadows=["'][^"']*["']/gi,
+                /\s+as=["'][^"']*["']/gi,
+                /\s+name=["'][^"']*["']/gi,
+                /\s+tabindex=["'][^"']*["']/gi,
+                /\s+fetchpriority=["'][^"']*["']/gi,
+                /\s+aria-hidden=["'][^"']*["']/gi,
+                /\s+allow=["'][^"']*["']/gi,
+                /\s+dir=["'][^"']*["']/gi,
+                /\s+data-preset-tag=["'][^"']*["']/gi,
+                /\s+will-change=["'][^"']*["']/gi,
+            ];
+            
+            framerDataPatterns.forEach(pattern => {
+                content = content.replace(pattern, '');
+            });
+            
+            // Remove Framer-specific classes
+            content = content.replace(/\s+class=["'][^"']*framer[^"']*["']/gi, '');
+            content = content.replace(/\s+class=["'][^"']*ssr-variant[^"']*["']/gi, '');
+            content = content.replace(/\s+class=["'][^"']*hidden-[^"']*["']/gi, '');
+            content = content.replace(/\s+class=["'][^"']*no-print[^"']*["']/gi, '');
+            content = content.replace(/\s+class=["']status_visually_hidden[^"']*["']/gi, '');
+            
+            // Remove inline styles
+            content = content.replace(/\s+style=["'][^"']*["']/g, '');
+            
+            // Remove Framer comment markers
+            content = content.replace(/<!--\$-->/g, '');
+            content = content.replace(/<!--\/\$-->/g, '');
+            content = content.replace(/<!-- Start of [^>]* -->/g, '');
+            content = content.replace(/<!-- End of [^>]* -->/g, '');
+            
+            // Remove empty style tags
+            content = content.replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '');
+            
+            // Remove empty divs (multiple passes)
+            for (let i = 0; i < 10; i++) {
+                content = content.replace(/<div[^>]*>\s*<\/div>/g, '');
+                content = content.replace(/<div[^>]*>\s*<div[^>]*>\s*<\/div>\s*<\/div>/g, '');
+            }
+            
+            // Remove divs that only contain SVG icons
+            content = content.replace(/<div[^>]*>\s*<svg[^>]*>[\s\S]*?<\/svg>\s*<\/div>/g, '');
+            
+            // Clean up malformed attributes and JSON-like data
+            content = content.replace(/\s+data-framer-hydrate-v2=["'][^"'>]*["']/g, '');
+            content = content.replace(/\s+data-framer-ssr-released-at=["'][^"'>]*["']/g, '');
+            content = content.replace(/\s+data-framer-page-optimized-at=["'][^"'>]*["']/g, '');
+            content = content.replace(/\s+[a-zA-Z-]+=["'][^"'>]*\{[^"'>]*routeId[^"'>]*\}["']/g, '');
+            content = content.replace(/routeId["']:[^>]*["']}/g, '');
+            content = content.replace(/routeId["']:[^>]*>/g, '>');
+            content = content.replace(/\s+routeId[^>]*/g, '');
+            content = content.replace(/id="undefined-[^"]*"/g, '');
+            content = content.replace(/\s+[a-zA-Z-]+=["'][^"'>]*localeId[^"'>]*["']/g, '');
+            content = content.replace(/(id=["'][^"']*["'])\s*routeId["']:[^>]*>/g, '$1>');
+            content = content.replace(/["']\]\}\s*>/g, '">');
+            content = content.replace(/["']\]\}\s*">/g, '">');
+            content = content.replace(/\]\}\s*>/g, '>');
+            content = content.replace(/\}\s*>/g, '>');
+            content = content.replace(/\]\s*>/g, '>');
+            content = content.replace(/\]\}>/g, '>');
+            content = content.replace(/"]}\' >/g, '">');
+            content = content.replace(/"]}\'">/g, '">');
+            content = content.replace(/"]}>/g, '">');
+            content = content.replace(/(id=["'][^"']*["'])\]\}\'\s*>/g, '$1>');
+            content = content.replace(/(id=["'][^"']*["'])\]\}\s*>/g, '$1>');
+            
+            // Remove empty attributes
+            content = content.replace(/\s+async=""/g, '');
+            content = content.replace(/\s+loading=["']lazy["']/g, '');
+            
+            // Clean up whitespace
+            content = content.replace(/\s+/g, ' ');
+            content = content.replace(/>\s+</g, '><');
+            content = content.replace(/\n\s*\n+/g, '\n');
+            
+            // Format for readability
+            content = content.replace(/></g, '>\n<');
+            content = content.replace(/\n+/g, '\n');
+            content = content.replace(/\n{3,}/g, '\n\n');
+            
+            const cleanedSize = content.length;
+            const reduction = originalSize - cleanedSize;
+            const reductionPercent = ((reduction / originalSize) * 100).toFixed(1);
+            
+            // Display results
+            document.getElementById('htmlOutput').value = content;
+            document.getElementById('originalSize').textContent = formatNumber(originalSize);
+            document.getElementById('cleanedSize').textContent = formatNumber(cleanedSize);
+            document.getElementById('reduction').textContent = reductionPercent + '%';
+            document.getElementById('stats').style.display = 'flex';
+        }
+
+        function formatNumber(num) {
+            return num.toLocaleString();
+        }
+
+        function copyOutput() {
+            const output = document.getElementById('htmlOutput');
+            if (!output.value.trim()) {
+                alert('No cleaned HTML to copy! Please clean HTML first.');
+                return;
+            }
+            output.select();
+            document.execCommand('copy');
+            alert('✓ Copied to clipboard!');
+        }
+
+        function downloadOutput() {
+            const output = document.getElementById('htmlOutput');
+            if (!output.value.trim()) {
+                alert('No cleaned HTML to download! Please clean HTML first.');
+                return;
+            }
+            const blob = new Blob([output.value], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'cleaned.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>
+
